@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>価格計算アプリ</title>
+  <meta name="theme-color" content="#7cc7d6" />
+  <style>
+    :root {
+      --bg: #f5fbfd;
+      --card: #ffffff;
+      --line: #d8ebf0;
+      --accent: #bfe6ef;
+      --accent-2: #f2ef9a;
+      --text: #16333a;
+      --muted: #5a7680;
+      --danger: #c93636;
+      --danger-bg: #ffe7e7;
+      --danger-line: #f0b8b8;
+      --shadow: 0 10px 28px rgba(34, 94, 109, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #eef8fb 0%, #f9fdff 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #9fd8e4 0%, #d8f0f5 100%);
+      border-radius: 24px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: #284c56;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .field small {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    input[type="number"], .output {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid #cfe3e8;
+      font-size: 1.08rem;
+      padding: 12px 14px;
+      background: #fffef0;
+      color: var(--text);
+    }
+
+    input[type="number"]:focus {
+      outline: 3px solid rgba(143, 214, 230, 0.35);
+      border-color: #8dd0df;
+    }
+
+    .output {
+      background: #d7eef5;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .currency-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .currency-label {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #305862;
+      padding: 0 10px;
+    }
+
+    .head-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .head-box {
+      background: #fff9b9;
+      border: 1px solid #ece49f;
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .plan-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .plan {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      background: #fcffff;
+    }
+
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .plan-name {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .plan-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .plan-values {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .value-box {
+      display: grid;
+      gap: 6px;
+    }
+
+    .value-box .label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 8px 6px 0;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9fd8e4 0%, #d8f0f5 100%);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 800;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      transform: translateY(1px);
+    }
+
+    .output.negative {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-line);
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 12px 10px 24px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      .head-box {
+        font-size: 0.9rem;
+        padding: 9px 6px;
+      }
+
+      .plan-values,
+      .input-grid,
+      .head-grid {
+        gap: 8px;
+      }
+
+      input[type="number"], .output {
+        font-size: 1rem;
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>価格計算アプリ</h1>
+      <p>スマホで見やすく、開くたびに必要な値だけ初期化されるレイアウトです。</p>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="reset-btn" id="resetBtn">リセット</button>
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">仕入価格</h2>
+      <div class="top-grid">
+        <div class="field">
+          <label for="b1">B1 仕入価格</label>
+          <input id="b1" type="number" inputmode="decimal" placeholder="数値を入力" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="field">
+          <label for="b3">B3</label>
+          <input id="b3" type="number" inputmode="decimal" placeholder="数値を入力" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="b4">B4 計算結果</label>
+          <div id="b4" class="output">0</div>
+        </div>
+      </div>
+
+      <div class="currency-wrap">
+        <div class="field">
+          <label for="d3">D3</label>
+          <input id="d3" type="number" inputmode="decimal" placeholder="数値を入力" autocomplete="off" />
+          <small>この値だけ次回も保持</small>
+        </div>
+        <div>
+          <div class="currency-label" id="c3">ドル</div>
+          <div class="currency-label" id="c4">円</div>
+        </div>
+        <div class="field">
+          <label>固定表示</label>
+          <div class="output" id="d3View">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">入力と計算結果</h2>
+      <div class="head-grid">
+        <div class="head-box" id="b6">psa10</div>
+        <div class="head-box" id="c6">pas9</div>
+        <div class="head-box" id="d6">素体</div>
+      </div>
+
+      <div class="input-grid">
+        <div class="field">
+          <label for="b7">B7</label>
+          <input id="b7" type="number" inputmode="decimal" placeholder="数値を入力" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="c7">C7</label>
+          <input id="c7" type="number" inputmode="decimal" placeholder="数値を入力" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="d7">D7</label>
+          <input id="d7" type="number" inputmode="decimal" placeholder="数値を入力" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="plan-list">
+        <article class="plan">
+          <div class="plan-top">
+            <div class="plan-name">レギュラー</div>
+            <div class="plan-sub" id="a9">11980円　42日　--月--日</div>
+          </div>
+          <div class="plan-values">
+            <div class="value-box"><div class="label">B8</div><div id="b8" class="output">0</div></div>
+            <div class="value-box"><div class="label">C8</div><div id="c8" class="output">0</div></div>
+            <div class="value-box"><div class="label">D8</div><div id="d8" class="output">0</div></div>
+          </div>
+        </article>
+
+        <article class="plan">
+          <div class="plan-top">
+            <div class="plan-name">バリューマックス</div>
+            <div class="plan-sub" id="a11">8980円　56日　--月--日</div>
+          </div>
+          <div class="plan-values">
+            <div class="value-box"><div class="label">B10</div><div id="b10" class="output">0</div></div>
+            <div class="value-box"><div class="label">C10</div><div id="c10" class="output">0</div></div>
+            <div class="value-box"><div class="label">―</div><div class="output">―</div></div>
+          </div>
+        </article>
+
+        <article class="plan">
+          <div class="plan-top">
+            <div class="plan-name">バリュープラス</div>
+            <div class="plan-sub" id="a13">7980円　84日　--月--日</div>
+          </div>
+          <div class="plan-values">
+            <div class="value-box"><div class="label">B12</div><div id="b12" class="output">0</div></div>
+            <div class="value-box"><div class="label">C12</div><div id="c12" class="output">0</div></div>
+            <div class="value-box"><div class="label">―</div><div class="output">―</div></div>
+          </div>
+        </article>
+
+        <article class="plan">
+          <div class="plan-top">
+            <div class="plan-name">バリュー</div>
+            <div class="plan-sub" id="a15">4980円　126日　--月--日</div>
+          </div>
+          <div class="plan-values">
+            <div class="value-box"><div class="label">B14</div><div id="b14" class="output">0</div></div>
+            <div class="value-box"><div class="label">C14</div><div id="c14" class="output">0</div></div>
+            <div class="value-box"><div class="label">―</div><div class="output">―</div></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="footer-note">B8 / B10 / B12 / B14 / C8 / C10 / C12 / C14 / D8 は開くたびに 0 に戻ります。</div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_D3 = 'price-app-d3-only';
+
+    const idsToReset = ['b1', 'b3', 'b7', 'c7', 'd7'];
+    const outputsToZero = ['b4', 'b8', 'b10', 'b12', 'b14', 'c8', 'c10', 'c12', 'c14', 'd8'];
+
+    const fees = {
+      regular: 11980,
+      max: 8980,
+      plus: 7980,
+      value: 4980
+    };
+
+    function floorNumber(value) {
+      if (!Number.isFinite(value)) return 0;
+      return Math.floor(value);
+    }
+
+    function num(id) {
+      const raw = document.getElementById(id).value;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      el.textContent = String(value);
+      if (el.classList.contains('output')) {
+        const numValue = Number(value);
+        el.classList.toggle('negative', Number.isFinite(numValue) && numValue < 0);
+      }
+    }
+
+    function formatDateAfter(days) {
+      const today = new Date();
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      d.setDate(d.getDate() + days);
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function setFixedDates() {
+      setText('a9', `11980円　42日　${formatDateAfter(42)}`);
+      setText('a11', `8980円　56日　${formatDateAfter(56)}`);
+      setText('a13', `7980円　84日　${formatDateAfter(84)}`);
+      setText('a15', `4980円　126日　${formatDateAfter(126)}`);
+    }
+
+    function resetOnOpen() {
+      idsToReset.forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+
+      outputsToZero.forEach((id) => setText(id, '0'));
+    }
+
+    function resetInputsAndResults() {
+      resetOnOpen();
+      recalcAll();
+    }
+
+    function loadPersistentD3() {
+      const saved = localStorage.getItem(STORAGE_KEY_D3);
+      const value = saved !== null && saved !== '' ? saved : '155';
+      document.getElementById('d3').value = value;
+      setText('d3View', value);
+    }
+
+    function savePersistentD3() {
+      const value = document.getElementById('d3').value;
+      localStorage.setItem(STORAGE_KEY_D3, value);
+      setText('d3View', value === '' ? '0' : value);
+    }
+
+    function calculateTop() {
+      const result = floorNumber(num('b3') * num('d3'));
+      setText('b4', result);
+    }
+
+    function calculateRows() {
+      const purchase = num('b1');
+      const b7 = num('b7');
+      const c7 = num('c7');
+      const d7 = num('d7');
+
+      setText('b8', floorNumber(b7 * 0.9 - 225 - purchase - fees.regular));
+      setText('b10', floorNumber(b7 * 0.9 - 225 - purchase - fees.max));
+      setText('b12', floorNumber(b7 * 0.9 - 225 - purchase - fees.plus));
+      setText('b14', floorNumber(b7 * 0.9 - 225 - purchase - fees.value));
+
+      setText('c8', floorNumber(c7 * 0.9 - 225 - purchase - fees.regular));
+      setText('c10', floorNumber(c7 * 0.9 - 225 - purchase - fees.max));
+      setText('c12', floorNumber(c7 * 0.9 - 225 - purchase - fees.plus));
+      setText('c14', floorNumber(c7 * 0.9 - 225 - purchase - fees.value));
+
+      setText('d8', floorNumber(d7 * 0.9 - 225 - purchase));
+    }
+
+    function recalcAll() {
+      calculateTop();
+      calculateRows();
+    }
+
+    function initializeApp() {
+      setFixedDates();
+      resetOnOpen();
+      loadPersistentD3();
+      recalcAll();
+    }
+
+    ['b1', 'b3', 'b7', 'c7', 'd7'].forEach((id) => {
+      document.addEventListener('input', (event) => {
+        if (event.target.id === id) recalcAll();
+      });
+    });
+
+    document.getElementById('d3').addEventListener('input', () => {
+      savePersistentD3();
+      recalcAll();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      resetInputsAndResults();
+    });
+
+    window.addEventListener('DOMContentLoaded', initializeApp);
+
+    window.addEventListener('pageshow', () => {
+      initializeApp();
+    });
+  </script>
+</body>
+</html>
